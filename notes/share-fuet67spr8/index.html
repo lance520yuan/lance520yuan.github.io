@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;none&#x27;; connect-src &#x27;none&#x27;; font-src &#x27;none&#x27;; object-src &#x27;none&#x27;; frame-src &#x27;none&#x27;; media-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+  <title>把一个 Demo 放上来，我踩过的八个坑 · 李卓远</title>
+  <meta name="description" content="这些都是往这个 Playground 部署小应用时真实遇到的，按出现的先后排。">
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="sheet note-sheet">
+  <nav class="note-topbar" aria-label="返回导航">
+    <a class="note-back" href="../../index.html">← 返回简历</a>
+    <span class="note-author">李卓远</span>
+  </nav>
+  <main id="main">
+    <article>
+      <header class="note-header">
+        <h1 class="note-title">把一个 Demo 放上来，我踩过的八个坑</h1>
+        <div class="note-meta"><time datetime="2026-11-22">2026-11-22</time><span>部署 / 工程手记</span></div>
+      </header>
+      <div class="md">
+<p>这些都是往这个 Playground 部署小应用时真实遇到的，按出现的先后排。</p>
+<h3>1. 页面里的地址写成了绝对路径</h3>
+<p>小应用挂在 <code>/apps/&lt;名字&gt;/</code> 下面。页面里写 <code>fetch(&quot;/api/maze&quot;)</code>，请求打到的是站点自己的接口，得到一个 404。</p>
+<p>去掉开头的斜杠，写成 <code>fetch(&quot;api/maze&quot;)</code>。</p>
+<h3>2. Vite 默认的资源路径</h3>
+<p>同一个问题的另一个样子。Vite 构建出来的 <code>index.html</code> 默认引用 <code>/assets/index-xxxx.js</code>，部署后整页空白。</p>
+<p>在 <code>vite.config.ts</code> 里加一行：</p>
+<pre><code class="language-ts">export default defineConfig({ base: &quot;./&quot; });</code></pre>
+<h3>3. 后端用了平台没装的包</h3>
+<p><code>import numpy</code> 在自己电脑上没问题，放上来加载就失败。平台只有标准库和 <code>fastapi</code>、<code>pydantic</code>、<code>sqlalchemy</code>、<code>redis</code>。</p>
+<p>迷宫求解器里的搜索算法，最后是用 <code>collections.deque</code> 和 <code>heapq</code> 写的。</p>
+<h3>4. 把后端拆成了两个文件</h3>
+<p><code>from helper import x</code> 找不到同目录的 <code>helper.py</code>，因为平台只加载 <code>main.py</code> 这一个模块。小 Demo 就写在一个文件里。</p>
+<h3>5. 以为新代码坏了线上也会坏</h3>
+<p>不会。新版本加载失败时，平台继续用上一个能跑的版本。所以不需要“先删掉再重新部署”，修好重新发一次就行。</p>
+<h3>6. 读出来、加一、写回去</h3>
+<p>打招呼墙的计数是这么写的。两个人同时点，有可能只记上一次。对一面打招呼的墙来说无所谓，但如果是要对账的数字，就得把每条记录存成单独的键。</p>
+<h3>7. 按桌面宽度设计页面</h3>
+<p>页面会嵌在手机屏幕里，只有三百多像素宽。固定宽度的画布会被截掉一半。画布的尺寸要按容器宽度算。</p>
+<h3>8. 忘了接口是公开的</h3>
+<p>来访的人不需要登录，小应用的每个接口任何人都能调。打招呼墙只接受六个固定的表情，不接受任意文字，就是这个原因。</p>
+</div>
+    </article>
+    <nav class="note-pager" aria-label="相邻手记"><a href="../share-frontdoor26/index.html">← 上一篇：为什么把霓虹海面移进实验室</a></nav>
+  </main>
+  <footer class="resume-footer">
+    <a href="../../index.html">李卓远 · 简历首页</a>
+    <a href="https://8.146.226.26/" target="_blank" rel="noopener noreferrer">8.146.226.26</a>
+  </footer>
+</div>
+</body>
+</html>
